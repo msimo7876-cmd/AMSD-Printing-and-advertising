@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مشروع الطباعة و الإشهار — متجر تجريبي</title>
+  <style>
+    :root{--accent:#0b79d0;--bg:#0f1723;--card:#0b1220;color-scheme: light dark}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, sans-serif;margin:0;background:#f6f8fa;color:#0b1220}
+    header{background:linear-gradient(90deg,var(--accent),#06b6d4);padding:18px;color:white}
+    .container{max-width:1100px;margin:18px auto;padding:0 16px}
+    h1{margin:0 0 6px;font-size:22px}
+    .tag{opacity:.9;font-size:13px}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+    .card{background:white;border-radius:10px;padding:12px;box-shadow:0 6px 18px rgba(12,15,20,.06)}
+    .product-img{height:140px;border-radius:8px;background:#eef2f7;display:flex;align-items:center;justify-content:center;color:#8893a1;font-weight:600}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--accent);color:white;text-decoration:none;border:none;cursor:pointer}
+    .muted{color:#6b7280;font-size:13px}
+    .cart{position:sticky;top:18px}
+    .cart .empty{padding:18px;text-align:center;color:#6b7280}
+    .cart-list{max-height:420px;overflow:auto;margin-bottom:12px}
+    .cart-item{display:flex;gap:10px;padding:8px 4px;border-bottom:1px solid #eef2f7}
+    .cart-item .title{font-size:14px}
+    .controls{display:flex;gap:6px;align-items:center}
+    .admin{margin-top:14px}
+    .form-row{display:flex;gap:8px;margin-bottom:8px}
+    input,textarea,select{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef6}
+    footer{text-align:center;color:#94a3b8;padding:24px 0;font-size:13px}
+    @media(max-width:880px){.grid{grid-template-columns:1fr} .cart{position:relative}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>مشروع الطباعة و الإشهار — المتجر</h1>
+      <div class="tag">بيع منتجات وخدمات الطباعة والإشهار — اطلب بسرعة عبر الموقع</div>
+    </div>
+  </header>
+
+  <main class="container" dir="rtl">
+    <div class="grid">
+      <section>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">المنتجات والخدمات</h2>
+          <div class="muted">أضف إلى السلة ثم اطلب عبر الواتساب</div>
+        </div>
+
+        <div class="products card" id="products"></div>
+      </section>
+
+      <aside class="cart card" id="cartPanel">
+        <h3 style="margin-top:0">السلة</h3>
+        <div class="cart-list" id="cartList"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="muted">المجموع:</div>
+          <div id="total">0 د.م</div>
+        </div>
+        <button id="checkoutBtn" class="btn" style="width:100%">اطلب عبر WhatsApp</button>
+
+        <details class="admin">
+          <summary style="cursor:pointer">لوحة الإدارة (أضف/حرر منتجات) 🔧</summary>
+          <div style="margin-top:8px">
+            <div class="form-row"><input id="pTitle" placeholder="اسم المنتج / الخدمة"></div>
+            <div class="form-row"><input id="pPrice" placeholder="السعر (د.م)"></div>
+            <div class="form-row"><input id="pImage" placeholder="رابط الصورة (اختياري)"></div>
+            <div class="form-row"><textarea id="pDesc" rows="3" placeholder="وصف قصير"></textarea></div>
+            <div style="display:flex;gap:8px"><button id="addProduct" class="btn">أضف المنتج</button><button id="resetProducts" class="btn" style="background:#ef4444">إعادة الافتراضي</button></div>
+            <div class="muted" style="margin-top:8px">التغييرات تحفظ محلياً في المتصفح. لا تحتاج لقاعدة بيانات لتجربة الموقع مجاناً.</div>
+          </div>
+        </details>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    تم الإنشاء بواسطة قالب مجاني — عدّل المحتوى والصور والألوان بحرية.
+  </footer>
+
+  <script>
+    // ----- إعدادات سريعة -----
+    const WHATSAPP_PHONE = '212600000000'; // ضع رقمك هنا بصيغة دولية بدون +  (مثال للمغرب: 212600123456)
+    const STORE_NAME = 'مشروع الطباعة و الإشهار';
+
+    // ----- عينات منتجات افتراضية -----
+    const DEFAULT_PRODUCTS = [
+      {id:'p1',title:'طباعة ملصق A3',price:40,desc:'طباعة ملصقات عالية الجودة بحجم A3',img:''},
+      {id:'p2',title:'بنر خارجي 2m',price:250,desc:'بنر مقاوم للماء مع خياطة وحلقات تعليق',img:''},
+      {id:'p3',title:'تصميم شعار',price:400,desc:'تصميم شعار احترافي لمشروعك',img:''},
+      {id:'p4',title:'طباعة بطاقة تعريف',price:80,desc:'طباعة بطاقات تعريفية بجودة عالية',img:''}
+    ];
+
+    // ----- جلسة التخزين المحلي -----
+    function loadProducts(){
+      const raw = localStorage.getItem('pa_products');
+      return raw ? JSON.parse(raw) : DEFAULT_PRODUCTS.slice();
+    }
+    function saveProducts(list){ localStorage.setItem('pa_products',JSON.stringify(list)); }
+
+    // ----- كائن السلة -----
+    const cart = {
+      items:{},
+      add(pid){ this.items[pid] = (this.items[pid]||0)+1; renderCart(); saveCart(); },
+      remove(pid){ delete this.items[pid]; renderCart(); saveCart(); },
+      change(pid,qty){ if(qty<=0) delete this.items[pid]; else this.items[pid]=qty; renderCart(); saveCart(); },
+      clear(){ this.items={}; renderCart(); saveCart(); }
+    };
+
+    function saveCart(){ localStorage.setItem('pa_cart', JSON.stringify(cart.items)); }
+    function loadCart(){ const raw = localStorage.getItem('pa_cart'); if(raw) cart.items = JSON.parse(raw); }
+
+    // ----- عرض المنتجات -----
+    let products = loadProducts();
+    function renderProducts(){
+      const el = document.getElementById('products'); el.innerHTML='';
+      products.forEach(p=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <div class="product-img">${p.img?'<img src="'+p.img+'" alt="'+p.title+'" style="max-height:100%;max-width:100%;border-radius:6px">':'صورة'}</div>
+          <h3 style="margin:8px 0 6px">${p.title}</h3>
+          <div class="muted" style="font-size:13px;margin-bottom:8px">${p.desc||''}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700">${p.price} د.م</div>
+            <div><button class="btn" data-id="${p.id}">أضف إلى السلة</button></div>
+          </div>
+        `;
+        el.appendChild(card);
+      });
+      // event delegation for add buttons
+      el.querySelectorAll('.btn').forEach(b=>{ b.onclick = ()=>{ cart.add(b.dataset.id); } });
+    }
+
+    // ----- عرض السلة -----
+    function renderCart(){
+      const listEl = document.getElementById('cartList'); listEl.innerHTML='';
+      const ids = Object.keys(cart.items);
+      if(ids.length===0){ listEl.innerHTML='<div class="empty">السلة فارغة</div>'; document.getElementById('total').textContent='0 د.م'; return; }
+      let total=0;
+      ids.forEach(id=>{
+        const qty = cart.items[id];
+        const p = products.find(x=>x.id===id);
+        if(!p) return;
+        total += p.price * qty;
+        const item = document.createElement('div'); item.className='cart-item';
+        item.innerHTML = `
+          <div style="flex:1">
+            <div class="title">${p.title}</div>
+            <div class="muted">${p.price} د.م × <span class="mut">${qty}</span></div>
+          </div>
+          <div class="controls">
+            <input type="number" min="0" value="${qty}" data-id="${id}" style="width:66px;padding:6px;border-radius:6px;border:1px solid #e6eef6">
+            <button data-id="${id}" class="btn" style="background:#ef4444">حذف</button>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+      document.getElementById('total').textContent = total + ' د.م';
+      // attach events
+      listEl.querySelectorAll('input[type=number]').forEach(inp=>{ inp.onchange = ()=>{ cart.change(inp.dataset.id, parseInt(inp.value)||0); } });
+      listEl.querySelectorAll('button').forEach(b=>{ b.onclick = ()=>{ cart.remove(b.dataset.id); } });
+    }
+
+    // ----- إجراءات الإدارة (محلياً) -----
+    document.getElementById('addProduct').onclick = ()=>{
+      const title = document.getElementById('pTitle').value.trim();
+      const price = parseFloat(document.getElementById('pPrice').value)||0;
+      const img = document.getElementById('pImage').value.trim();
+      const desc = document.getElementById('pDesc').value.trim();
+      if(!title||price<=0){ alert('أدخل اسم وسعر صحيح'); return; }
+      const id = 'p'+Date.now();
+      products.unshift({id,title,price,desc,img}); saveProducts(products); renderProducts(); document.getElementById('pTitle').value='';document.getElementById('pPrice').value='';document.getElementById('pImage').value='';document.getElementById('pDesc').value='';
+    }
+    document.getElementById('resetProducts').onclick = ()=>{ if(confirm('هل تريد إعادة المنتجات إلى الحالة الافتراضية؟')){ products = DEFAULT_PRODUCTS.slice(); saveProducts(products); renderProducts(); cart.clear(); } }
+
+    // ----- إنشاء رسالة واتساب وفتحها -----
+    document.getElementById('checkoutBtn').onclick = ()=>{
+      const ids = Object.keys(cart.items);
+      if(ids.length===0){ alert('السلة فارغة'); return; }
+      let text = `طلب جديد من ${STORE_NAME}%0A`;
+      let total = 0;
+      ids.forEach(id=>{
+        const p = products.find(x=>x.id===id);
+        const qty = cart.items[id];
+        total += p.price*qty;
+        text += `\n- ${p.title} x${qty} = ${p.price*qty} د.م`;
+      });
+      text += `\n\nالمجموع: ${total} د.م`;
+      text += `\n\nالاسم: `;
+      text += `%0Aالهاتف: `;
+      // افتح واتساب (web) مع رسالة مملوءة
+      const url = `https://wa.me/${WHATSAPP_PHONE}?text=${text}`;
+      window.open(url,'_blank');
+    }
+
+    // ----- تحميل ومبادرة -----
+    loadCart(); renderProducts(); renderCart();
+
+    // حفظ المنتجات عند الخروج
+    window.addEventListener('beforeunload', ()=> saveProducts(products));
+
+  </script>
+</body>
+</html>
